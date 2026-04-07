@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>🏭 Suppliers</h1>
+        <p>Manage product suppliers and contacts</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'supplier_add' %}" class="btn-primary">+ Add Supplier</a>
+    </div>
+</div>
+
+{% if suppliers %}
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>SUPPLIER NAME</th>
+                <th>CONTACT PERSON</th>
+                <th>PHONE</th>
+                <th>EMAIL</th>
+                <th>ADDRESS</th>
+                <th>ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in suppliers %}
+            <tr>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.contact_person|default:"—" }}</td>
+                <td>{{ s.phone|default:"—" }}</td>
+                <td>{{ s.email|default:"—" }}</td>
+                <td>{{ s.address|default:"—"|truncatechars:40 }}</td>
+                <td>
+                    <a href="{% url 'supplier_edit' s.id %}" class="btn-sm">✏️</a>
+                    <a href="{% url 'supplier_delete' s.id %}"
+                       onclick="return confirm('Deactivate this supplier?')"
+                       class="btn-sm" style="color:#DC2626;">🗑️</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align:center; padding:60px;">
+    <p style="font-size:40px;">🏭</p>
+    <h2 style="margin:12px 0 8px;">No Suppliers Yet</h2>
+    <p style="color:#94a3b8; margin-bottom:20px;">Add your first supplier to get started.</p>
+    <a href="{% url 'supplier_add' %}" class="btn-primary">+ Add Supplier</a>
+</div>
+{% endif %}
+
+{% endblock %}

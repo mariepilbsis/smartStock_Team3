@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/inventory_ops.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Stock Movement History</h1>
+    <p>Complete log of all inventory updates across branches.</p>
+  </div>
+  <a href="{% url 'inventory_dashboard' %}" class="btn-outline">← Back to Inventory</a>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>PRODUCT</th>
+        <th>BRANCH</th>
+        <th>CHANGE QTY</th>
+        <th>REASON</th>
+        <th>UPDATED BY</th>
+        <th>TIMESTAMP</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for move in movements %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>
+          <strong>{{ move.product_name }}</strong><br>
+          <small style="color:#94a3b8;">{{ move.sku }}</small>
+        </td>
+        <td><span class="branch-tag">{{ move.branch_name }}</span></td>
+        <td>
+          <span class="{% if move.change_qty > 0 %}qty-positive{% else %}qty-negative{% endif %}">
+            {% if move.change_qty > 0 %}+{% endif %}{{ move.change_qty }}
+          </span>
+        </td>
+        <td>{{ move.reason }}</td>
+        <td>{{ move.updated_by }}</td>
+        <td style="color:#94a3b8; font-size:13px;">{{ move.timestamp }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="7" style="text-align:center; color:#94a3b8; padding:40px;">
+          No stock movements recorded yet.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

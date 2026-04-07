@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/inventory_ops.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Inventory Operations</h1>
+    <p>Monitor stock levels and manage inventory across all branches.</p>
+  </div>
+  <div class="header-actions">
+    <a href="{% url 'stock_update' %}" class="btn-primary">+ Update Stock</a>
+    <a href="{% url 'inventory_history' %}" class="btn-outline">📋 View History</a>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="stats-row">
+  <div class="stat-card">
+    <span class="stat-icon">📦</span>
+    <div>
+      <p class="stat-label">Total Products</p>
+      <h2>{{ products|length }}</h2>
+    </div>
+  </div>
+  <div class="stat-card critical">
+    <span class="stat-icon">🔴</span>
+    <div>
+      <p class="stat-label">Critical Stock</p>
+      <h2>{% for p in products %}{% if p.status == 'Critical' %}{{ forloop.counter0|add:1 }}{% endif %}{% endfor %}</h2>
+    </div>
+  </div>
+  <div class="stat-card low">
+    <span class="stat-icon">🟡</span>
+    <div>
+      <p class="stat-label">Low Stock</p>
+      <h2>{% for p in products %}{% if p.status == 'Low' %}{{ forloop.counter0|add:1 }}{% endif %}{% endfor %}</h2>
+    </div>
+  </div>
+</div>
+
+<!-- Inventory Table -->
+<div class="card">
+  <div class="card-header">
+    <h2>📦 Stock Levels</h2>
+    <!-- Branch Filter -->
+    <div class="branch-tabs">
+      <button class="tab active" onclick="filterBranch('all')">All Branches</button>
+      {% for branch in branches %}
+      <button class="tab" onclick="filterBranch('{{ branch.name }}')">{{ branch.name }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <table class="data-table" id="inventoryTable">
+    <thead>
+      <tr>
+        <th>SKU</th>
+        <th>PRODUCT NAME</th>
+        <th>BRANCH</th>
+        <th>CATEGORY</th>
+        <th>STOCK QTY</th>
+        <th>STATUS</th>
+        <th>EXPIRY DATE</th>
+        <th>ACTIONS</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr data-branch="{{ product.branch_name }}">
+        <td><code>{{ product.sku }}</code></td>
+        <td><strong>{{ product.name }}</strong></td>
+        <td><span class="branch-tag">{{ product.branch_name }}</span></td>
+        <td>{{ product.category_name }}</td>
+        <td>
+          <span class="stock-qty {% if product.status == 'Critical' %}stock-critical{% elif product.status == 'Low' %}stock-low{% endif %}">
+            {{ product.stock_qty }}
+          </span>
+        </td>
+        <td>
+          <span class="status-pill status-{{ product.status|lower }}">
+            {{ product.status }}
+          </span>
+        </td>
+        <td>{{ product.expiry_date|default:"N/A" }}</td>
+        <td>
+          <a href="{% url 'stock_update' %}?product_id={{ product.id }}" class="btn-sm">Update</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterBranch(branch) {
+    const rows = document.querySelectorAll('#inventoryTable tbody tr');
+    const tabs = document.querySelectorAll('.tab');
+
+    tabs.forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+
+    rows.forEach(row => {
+        if (branch === 'all' || row.dataset.branch === branch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}

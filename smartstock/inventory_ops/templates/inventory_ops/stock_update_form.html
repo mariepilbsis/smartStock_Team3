@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block extra_css %}
+<style>
+.update-wrapper {
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+.update-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.update-card-header {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.update-card-header h2 {
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.update-card-header p {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    margin: 0;
+}
+
+.update-card-body {
+    padding: 28px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #1e293b;
+    background: white;
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    appearance: none;
+}
+
+.form-control:focus {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+}
+
+.input-prefix {
+    position: relative;
+}
+
+.input-prefix span {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.input-prefix input {
+    padding-left: 30px;
+}
+
+.qty-stepper {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    background: white;
+}
+
+.qty-stepper button {
+    width: 44px;
+    height: 44px;
+    border: none;
+    background: #f8fafc;
+    font-size: 20px;
+    color: #3B82F6;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background 0.2s;
+    flex-shrink: 0;
+}
+
+.qty-stepper button:hover { background: #EFF6FF; }
+
+.qty-stepper input {
+    flex: 1;
+    border: none;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+    outline: none;
+    padding: 0;
+    min-width: 0;
+}
+
+.qty-hint {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 6px;
+    text-align: center;
+}
+
+.type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.type-option {
+    position: relative;
+}
+
+.type-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+}
+
+.type-option label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.2s;
+}
+
+.type-option input[type="radio"]:checked + label {
+    border-color: #3B82F6;
+    background: #EFF6FF;
+    color: #3B82F6;
+}
+
+.stock-preview {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stock-preview span { font-size: 13px; color: #64748b; font-weight: 500; }
+.stock-preview strong { font-size: 15px; color: #1e293b; font-weight: 700; }
+
+.badge-critical { background: #FEE2E2; color: #DC2626; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-low      { background: #FEF3C7; color: #D97706; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.badge-ok       { background: #D1FAE5; color: #059669; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+.divider { height: 1px; background: #f1f5f9; margin: 20px 0; }
+
+.footer-actions { display: flex; gap: 12px; margin-top: 24px; }
+
+.btn-cancel-full {
+    flex: 1;
+    padding: 12px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.btn-cancel-full:hover { background: #f8fafc; }
+
+.btn-save-full {
+    flex: 2;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #3B82F6;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-save-full:hover { background: #2563EB; }
+
+.section-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="update-wrapper">
+
+  <a href="{% url 'inventory_dashboard' %}" style="display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:20px;">
+    ← Back to Inventory
+  </a>
+
+  <div class="update-card">
+    <div class="update-card-header">
+      <div>
+        <h2>📦 Update Stock</h2>
+        <p>Record stock receipts or adjustments</p>
+      </div>
+    </div>
+
+    <div class="update-card-body">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="section-grid">
+          <div>
+            <label class="form-label">Product</label>
+            <select name="product_id" class="form-control" required onchange="updatePreview()">
+              <option value="">-- Select Product --</option>
+              {% for product in products %}
+              <option value="{{ product.id }}" data-stock="{{ product.stock_qty }}">
+                {{ product.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Branch</label>
+            <select name="branch_id" class="form-control" required>
+              <option value="">-- Select Branch --</option>
+              {% for branch in branches %}
+              <option value="{{ branch.id }}">{{ branch.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="margin-bottom:18px;">
+          <label class="form-label">Adjustment Type</label>
+          <div class="type-toggle">
+            <div class="type-option">
+              <input type="radio" name="adjustment_type" id="type_add" value="add" checked onchange="updatePreview()">
+              <label for="type_add">➕ Add Stock</label>
+            </div>
+            <div class="type-option">
+              <input type="radio" name="adjustment_type" id="type_deduct" value="deduct" onchange="updatePreview()">
+              <label for="type_deduct">➖ Deduct Stock</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-grid" style="margin-bottom:18px;">
+          <div>
+            <label class="form-label">Quantity Change</label>
+            <div class="qty-stepper">
+              <button type="button" onclick="changeQty(-1)">−</button>
+              <input type="number" name="quantity_change" id="qty_input" value="1" min="1" oninput="updatePreview()">
+              <button type="button" onclick="changeQty(1)">+</button>
+            </div>
+            <p class="qty-hint">Use +/− buttons or type directly</p>
+          </div>
+          <div>
+            <label class="form-label">Price (₱)</label>
+            <div class="input-prefix">
+              <span>₱</span>
+              <input type="number" name="price" class="form-control" placeholder="0.00" step="0.01" min="0">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:18px;">
+          <label class="form-label">Reason</label>
+          <select name="reason" class="form-control" required>
+            <option value="">-- Select Reason --</option>
+            <option value="restock">Restock / Delivery</option>
+            <option value="damaged">Damaged / Expired</option>
+            <option value="sold">Sold / Used</option>
+            <option value="adjustment">Manual Adjustment</option>
+            <option value="transfer">Branch Transfer</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="margin-bottom:8px;">
+          <label class="form-label">Stock Preview</label>
+          <div class="stock-preview">
+            <span>Current → New Stock</span>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <strong id="preview_text">Select a product</strong>
+              <span id="preview_badge"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-actions">
+          <a href="{% url 'inventory_dashboard' %}" class="btn-cancel-full">Cancel</a>
+          <button type="submit" class="btn-save-full">✅ Save Update</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function changeQty(delta) {
+    const input = document.getElementById('qty_input');
+    let val = parseInt(input.value) || 0;
+    val = Math.max(1, val + delta);
+    input.value = val;
+    updatePreview();
+}
+
+function updatePreview() {
+    const select = document.querySelector('select[name="product_id"]');
+    const selected = select.options[select.selectedIndex];
+    const currentStock = parseInt(selected.dataset.stock);
+    const qty = parseInt(document.getElementById('qty_input').value) || 0;
+    const isAdd = document.getElementById('type_add').checked;
+
+    const previewText = document.getElementById('preview_text');
+    const previewBadge = document.getElementById('preview_badge');
+
+    if (!selected.value) {
+        previewText.textContent = 'Select a product';
+        previewBadge.innerHTML = '';
+        return;
+    }
+
+    const newStock = isAdd ? currentStock + qty : Math.max(0, currentStock - qty);
+    previewText.textContent = currentStock + ' → ' + newStock;
+
+    if (newStock <= 50) {
+        previewBadge.innerHTML = '<span class="badge-critical">Critical</span>';
+    } else if (newStock <= 100) {
+        previewBadge.innerHTML = '<span class="badge-low">Low Stock</span>';
+    } else {
+        previewBadge.innerHTML = '<span class="badge-ok">Sufficient</span>';
+    }
+}
+</script>
+{% endblock %}
